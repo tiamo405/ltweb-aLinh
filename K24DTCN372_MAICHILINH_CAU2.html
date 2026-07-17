@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý sản phẩm</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            padding: 20px;
+            background: #f0f4f8;
+            color: #1a2a4a;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 25px 30px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .student-info {
+            margin-bottom: 15px;
+            padding: 12px 20px;
+            background: #e8f0fe;
+            border-left: 5px solid #1a3a5c;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        h2 {
+            margin: 18px 0 15px;
+            padding-bottom: 8px;
+            color: #1a3a5c;
+            border-bottom: 2px solid #e6edf4;
+            font-size: 1.3rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 25px;
+        }
+
+        .form-group { margin-bottom: 10px; }
+        .full-width { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .required, .error { color: #d32f2f; }
+
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:hover, select:hover { border-color: #023e8a; }
+        input:focus, select:focus {
+            border-color: #0077b6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.12);
+        }
+
+        .error {
+            min-height: 16px;
+            margin-top: 3px;
+            font-size: 0.8rem;
+        }
+
+        .char-count {
+            color: #888;
+            font-size: 0.75rem;
+            text-align: right;
+        }
+
+        .button-group { display: flex; gap: 10px; margin-top: 4px; }
+
+        button {
+            padding: 9px 20px;
+            color: #fff;
+            border: 0;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        button:hover { transform: translateY(-1px); }
+        .btn-submit { background: #0077b6; }
+        .btn-submit:hover { background: #023e8a; }
+        .btn-cancel { display: none; background: #68737d; }
+        .btn-cancel:hover { background: #4c565f; }
+        .btn-edit { padding: 5px 10px; background: #e68a00; }
+        .btn-edit:hover { background: #b86e00; }
+        .btn-delete { padding: 5px 10px; background: #c62828; }
+        .btn-delete:hover { background: #9f1f1f; }
+
+        .success-msg {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 14px;
+            color: #2e7d32;
+            background: #e8f5e9;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .success-msg.show { display: block; }
+        hr { margin: 25px 0 18px; border: 0; border-top: 2px solid #e6edf4; }
+        .table-wrapper { overflow-x: auto; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { padding: 8px 10px; color: #fff; background: #1a3a5c; text-align: left; }
+        td { padding: 8px 10px; border-bottom: 1px solid #e0e5e9; }
+        tbody tr:nth-child(even) { background: #f7f9fc; }
+        tbody tr:hover { background: #e8eff6; }
+        th:last-child { text-align: center; }
+        .actions {
+            white-space: nowrap;
+            text-align: center;
+        }
+        .actions button + button { margin-left: 6px; }
+        .empty-msg { padding: 20px 0; color: #888; font-style: italic; text-align: center; }
+
+        @media (max-width: 650px) {
+            .container { padding: 15px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+            .student-info { font-size: 0.9rem; text-align: center; }
+            .button-group button { flex: 1; }
+            table { font-size: 0.75rem; }
+            th, td { padding: 5px 6px; }
+        }
+    </style>
+</head>
+<body>
+<main class="container">
+    <div class="student-info">Mã sinh viên: K24DTCN372 - Họ và tên: Mai Chí Linh</div>
+
+    <h2>Nhập thông tin sản phẩm</h2>
+    <form id="productForm" novalidate>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="productCode">Mã sản phẩm <span class="required">*</span></label>
+                <input id="productCode" type="text" inputmode="numeric" maxlength="8" placeholder="Nhập đúng 8 chữ số">
+                <div id="codeError" class="error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Chủng loại <span class="required">*</span></label>
+                <select id="category">
+                    <option value="">-- Chọn chủng loại --</option>
+                    <option>Điện tử</option>
+                    <option>Gia dụng</option>
+                    <option>Thời trang</option>
+                    <option>Thực phẩm</option>
+                    <option>Văn phòng phẩm</option>
+                    <option>Khác</option>
+                </select>
+                <div id="categoryError" class="error"></div>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="productName">Tên sản phẩm <span class="required">*</span> (tối đa 300 ký tự)</label>
+                <input id="productName" type="text" maxlength="300" placeholder="Nhập tên sản phẩm">
+                <div id="nameError" class="error"></div>
+                <div id="charCount" class="char-count">0 / 300</div>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Số lượng <span class="required">*</span></label>
+                <input id="quantity" type="number" min="1" step="1" placeholder="Nhập số nguyên lớn hơn 0">
+                <div id="quantityError" class="error"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="unitPrice">Đơn giá (VNĐ) <span class="required">*</span></label>
+                <input id="unitPrice" type="number" min="1" step="1" placeholder="Nhập số nguyên lớn hơn 0">
+                <div id="priceError" class="error"></div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button id="submitButton" class="btn-submit" type="submit">Thêm sản phẩm</button>
+            <button id="cancelButton" class="btn-cancel" type="button">Hủy sửa</button>
+        </div>
+        <div id="message" class="success-msg" role="status"></div>
+    </form>
+
+    <hr>
+    <h2>Danh sách sản phẩm</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã sản phẩm</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Chủng loại</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+        </table>
+        <div id="emptyMessage" class="empty-msg">Chưa có sản phẩm nào.</div>
+    </div>
+</main>
+
+<script>
+    const STORAGE_KEY = 'products';
+    let editingCode = null;
+
+    const form = document.getElementById('productForm');
+    const codeInput = document.getElementById('productCode');
+    const nameInput = document.getElementById('productName');
+    const quantityInput = document.getElementById('quantity');
+    const priceInput = document.getElementById('unitPrice');
+    const categoryInput = document.getElementById('category');
+    const message = document.getElementById('message');
+
+    function getProducts() {
+        try {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            return Array.isArray(data) ? data : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveProducts(products) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    function setError(id, text) {
+        document.getElementById(id).textContent = text;
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('.error').forEach(element => element.textContent = '');
+        message.classList.remove('show');
+        message.textContent = '';
+    }
+
+    function validateProduct(product) {
+        let valid = true;
+
+        if (!product.code) {
+            setError('codeError', 'Mã sản phẩm không được để trống.'); valid = false;
+        } else if (!/^\d{8}$/.test(product.code)) {
+            setError('codeError', 'Mã sản phẩm phải gồm đúng 8 chữ số.'); valid = false;
+        } else if (getProducts().some(item => item.code === product.code && item.code !== editingCode)) {
+            setError('codeError', 'Mã sản phẩm đã tồn tại.'); valid = false;
+        }
+
+        if (!product.name) {
+            setError('nameError', 'Tên sản phẩm không được để trống.'); valid = false;
+        } else if (product.name.length > 300) {
+            setError('nameError', 'Tên sản phẩm có tối đa 300 ký tự.'); valid = false;
+        }
+
+        if (!product.quantity) {
+            setError('quantityError', 'Số lượng không được để trống.'); valid = false;
+        } else if (!/^\d+$/.test(product.quantity) || Number(product.quantity) <= 0) {
+            setError('quantityError', 'Số lượng phải là số nguyên lớn hơn 0.'); valid = false;
+        }
+
+        if (!product.unitPrice) {
+            setError('priceError', 'Đơn giá không được để trống.'); valid = false;
+        } else if (!/^\d+$/.test(product.unitPrice) || Number(product.unitPrice) <= 0) {
+            setError('priceError', 'Đơn giá phải là số nguyên lớn hơn 0.'); valid = false;
+        }
+
+        if (!product.category) {
+            setError('categoryError', 'Vui lòng chọn chủng loại.'); valid = false;
+        }
+        return valid;
+    }
+
+    function createCell(row, value, className = '') {
+        const cell = row.insertCell();
+        cell.textContent = value;
+        if (className) cell.className = className;
+        return cell;
+    }
+
+    function renderProducts() {
+        const products = getProducts();
+        const tbody = document.getElementById('productTableBody');
+        const emptyMessage = document.getElementById('emptyMessage');
+        tbody.replaceChildren();
+        emptyMessage.style.display = products.length ? 'none' : 'block';
+
+        products.forEach((product, index) => {
+            const row = tbody.insertRow();
+            createCell(row, index + 1);
+            createCell(row, product.code);
+            createCell(row, product.name);
+            createCell(row, product.quantity);
+            createCell(row, Number(product.unitPrice).toLocaleString('vi-VN') + ' ₫');
+            createCell(row, product.category);
+
+            const actionCell = row.insertCell();
+            actionCell.className = 'actions';
+            const editButton = document.createElement('button');
+            editButton.type = 'button';
+            editButton.className = 'btn-edit';
+            editButton.textContent = 'Sửa';
+            editButton.addEventListener('click', () => editProduct(product.code));
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'button';
+            deleteButton.className = 'btn-delete';
+            deleteButton.textContent = 'Xóa';
+            deleteButton.addEventListener('click', () => deleteProduct(product.code));
+            actionCell.append(editButton, deleteButton);
+        });
+    }
+
+    function resetForm() {
+        form.reset();
+        editingCode = null;
+        codeInput.disabled = false;
+        document.getElementById('submitButton').textContent = 'Thêm sản phẩm';
+        document.getElementById('cancelButton').style.display = 'none';
+        document.getElementById('charCount').textContent = '0 / 300';
+        clearErrors();
+    }
+
+    function editProduct(code) {
+        const product = getProducts().find(item => item.code === code);
+        if (!product) return;
+        editingCode = code;
+        codeInput.value = product.code;
+        codeInput.disabled = true;
+        nameInput.value = product.name;
+        quantityInput.value = product.quantity;
+        priceInput.value = product.unitPrice;
+        categoryInput.value = product.category;
+        document.getElementById('charCount').textContent = product.name.length + ' / 300';
+        document.getElementById('submitButton').textContent = 'Cập nhật sản phẩm';
+        document.getElementById('cancelButton').style.display = 'block';
+        clearErrors();
+        form.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function deleteProduct(code) {
+        if (!confirm('Bạn có chắc muốn xóa sản phẩm này?')) return;
+        saveProducts(getProducts().filter(item => item.code !== code));
+        if (editingCode === code) resetForm();
+        renderProducts();
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clearErrors();
+        const product = {
+            code: codeInput.value.trim(),
+            name: nameInput.value.trim(),
+            quantity: quantityInput.value.trim(),
+            unitPrice: priceInput.value.trim(),
+            category: categoryInput.value
+        };
+
+        if (!validateProduct(product)) return;
+        product.quantity = Number(product.quantity);
+        product.unitPrice = Number(product.unitPrice);
+        const products = getProducts();
+
+        if (editingCode) {
+            const index = products.findIndex(item => item.code === editingCode);
+            if (index !== -1) products[index] = product;
+        } else {
+            products.push(product);
+        }
+
+        const successText = editingCode ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!';
+        saveProducts(products);
+        resetForm();
+        renderProducts();
+        message.textContent = successText;
+        message.classList.add('show');
+    });
+
+    nameInput.addEventListener('input', function () {
+        document.getElementById('charCount').textContent = this.value.length + ' / 300';
+    });
+
+    document.getElementById('cancelButton').addEventListener('click', resetForm);
+    renderProducts();
+</script>
+</body>
+</html>

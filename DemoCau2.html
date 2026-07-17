@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản lý sách</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Thông tin sinh viên */
+        .student-info {
+            background: #e8f0fe;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid #1a3a5c;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a2a4a;
+        }
+
+        h2 {
+            color: #1a3a5c;
+            margin: 18px 0 15px 0;
+            border-bottom: 2px solid #e6edf4;
+            padding-bottom: 8px;
+            font-size: 1.3rem;
+        }
+
+        /* Form - Grid 2 cột */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 25px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+            color: #1a2a4a;
+        }
+        label .required {
+            color: #d32f2f;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: white;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #0077b6;
+            outline: none;
+        }
+        input:hover, select:hover {
+            border-color: #023e8a;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 0.8rem;
+            margin-top: 3px;
+            min-height: 16px;
+        }
+
+        .success-msg {
+            color: #2e7d32;
+            font-size: 0.95rem;
+            margin: 10px 0 0 0;
+            font-weight: 600;
+            padding: 8px 14px;
+            background: #e8f5e9;
+            border-radius: 6px;
+            display: none;
+        }
+        .success-msg.show {
+            display: block;
+        }
+
+        .btn-submit {
+            padding: 10px 30px;
+            background: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 4px;
+        }
+        .btn-submit:hover {
+            background: #023e8a;
+        }
+
+        .btn-delete {
+            background: #c62828;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-delete:hover {
+            background: #b71c1c;
+        }
+
+        hr {
+            margin: 25px 0 18px 0;
+            border: none;
+            border-top: 2px solid #e6edf4;
+        }
+
+        /* Bảng */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #1a3a5c;
+            color: white;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e0e5e9;
+        }
+        tr:nth-child(even) {
+            background: #f7f9fc;
+        }
+        tr:hover {
+            background: #e8eff6;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: #888;
+            padding: 20px 0;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .container {
+                padding: 15px;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+            .student-info {
+                font-size: 0.9rem;
+                text-align: center;
+            }
+            .btn-submit {
+                width: 100%;
+            }
+            table {
+                font-size: 0.75rem;
+            }
+            th, td {
+                padding: 5px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- THÔNG TIN SINH VIÊN -->
+    <div class="student-info">
+        Mã SV: B22DTCN086 - Họ tên: Trịnh Thị Mỹ Linh
+    </div>
+
+    <h2>Nhập thông tin sách</h2>
+
+    <!-- FORM NHẬP SÁCH -->
+    <form id="bookForm">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Mã sách <span class="required">*</span></label>
+                <input type="text" id="bookCode" placeholder="VD: B001" />
+                <div class="error" id="codeError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Nhà xuất bản <span class="required">*</span></label>
+                <input type="text" id="publisher" placeholder="Tên nhà xuất bản" />
+                <div class="error" id="publisherError"></div>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Tên sách <span class="required">*</span> <span style="font-weight:normal;color:#888;font-size:0.8rem;">(tối đa 100 ký tự)</span></label>
+                <input type="text" id="bookName" placeholder="Nhập tên sách" maxlength="100" />
+                <div class="error" id="nameError"></div>
+                <div style="font-size:0.75rem; color:#888; text-align:right;" id="charCount">0 / 100</div>
+            </div>
+
+            <div class="form-group">
+                <label>Năm xuất bản <span class="required">*</span></label>
+                <input type="number" id="year" placeholder="VD: 2023" min="1901" step="1" />
+                <div class="error" id="yearError"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Loại sách <span class="required">*</span></label>
+                <select id="category">
+                    <option value="">-- Chọn loại --</option>
+                    <option value="Khoa học">Khoa học</option>
+                    <option value="Văn học">Văn học</option>
+                    <option value="Kinh tế">Kinh tế</option>
+                    <option value="Công nghệ">Công nghệ</option>
+                    <option value="Giáo dục">Giáo dục</option>
+                    <option value="Khác">Khác</option>
+                </select>
+                <div class="error" id="categoryError"></div>
+            </div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="addBook()">Thêm sách</button>
+        <div id="message" class="success-msg"></div>
+    </form>
+
+    <hr />
+
+    <!-- DANH SÁCH SÁCH -->
+    <h2>Danh sách sách</h2>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã</th>
+                    <th>Tên sách</th>
+                    <th>Năm XB</th>
+                    <th>Nhà XB</th>
+                    <th>Loại</th>
+                    <th>Xóa</th>
+                </tr>
+            </thead>
+            <tbody id="bookTableBody">
+            </tbody>
+        </table>
+        <div id="emptyMessage" class="empty-msg">Chưa có sách nào.</div>
+    </div>
+
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+    // ----- Lấy danh sách -----
+    function getBooks() {
+        const data = localStorage.getItem('books');
+        return data ? JSON.parse(data) : [];
+    }
+
+    // ----- Lưu danh sách -----
+    function saveBooks(books) {
+        localStorage.setItem('books', JSON.stringify(books));
+    }
+
+    // ----- Khởi tạo dữ liệu mẫu (nếu chưa có) -----
+    function initData() {
+        if (!localStorage.getItem('books')) {
+            const sample = [
+                { code: 'B001', name: 'Lập trình Web', year: 2023, publisher: 'NXB Giáo dục', category: 'Công nghệ' },
+                { code: 'B002', name: 'Sapiens - Lược sử loài người', year: 2018, publisher: 'NXB Thế giới', category: 'Khoa học' },
+                { code: 'B003', name: 'Tôi thấy hoa vàng trên cỏ xanh', year: 2015, publisher: 'NXB Trẻ', category: 'Văn học' }
+            ];
+            localStorage.setItem('books', JSON.stringify(sample));
+        }
+    }
+
+    // ----- Kiểm tra mã trùng -----
+    function isCodeExists(code) {
+        const books = getBooks();
+        return books.some(b => b.code === code);
+    }
+
+    // ----- Đếm ký tự tên sách -----
+    document.getElementById('bookName').addEventListener('input', function() {
+        document.getElementById('charCount').textContent = this.value.length + ' / 100';
+    });
+
+    // ----- Hiển thị danh sách -----
+    function renderBooks() {
+        const books = getBooks();
+        const tbody = document.getElementById('bookTableBody');
+        const emptyMsg = document.getElementById('emptyMessage');
+
+        if (books.length === 0) {
+            tbody.innerHTML = '';
+            emptyMsg.style.display = 'block';
+            return;
+        }
+        emptyMsg.style.display = 'none';
+
+        tbody.innerHTML = '';
+        books.forEach((b, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${b.code}</strong></td>
+                    <td>${b.name}</td>
+                    <td>${b.year}</td>
+                    <td>${b.publisher}</td>
+                    <td>${b.category}</td>
+                    <td class="text-center"><button class="btn-delete" onclick="deleteBook(${index})">Xóa</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    // ----- Xóa sách -----
+    function deleteBook(index) {
+        if (confirm('Xóa cuốn sách này?')) {
+            const books = getBooks();
+            books.splice(index, 1);
+            saveBooks(books);
+            renderBooks();
+        }
+    }
+
+    // ----- Thêm sách -----
+    function addBook() {
+        // Reset lỗi
+        document.querySelectorAll('.error').forEach(e => e.innerText = '');
+        const msgEl = document.getElementById('message');
+        msgEl.classList.remove('show');
+        msgEl.innerText = '';
+
+        // Lấy dữ liệu
+        const code = document.getElementById('bookCode').value.trim();
+        const name = document.getElementById('bookName').value.trim();
+        const publisher = document.getElementById('publisher').value.trim();
+        const year = document.getElementById('year').value.trim();
+        const category = document.getElementById('category').value;
+
+        let isValid = true;
+
+        // ----- Kiểm tra không để trống -----
+        if (!code) {
+            document.getElementById('codeError').innerText = 'Mã sách không được để trống.';
+            isValid = false;
+        }
+        if (!name) {
+            document.getElementById('nameError').innerText = 'Tên sách không được để trống.';
+            isValid = false;
+        }
+        if (!publisher) {
+            document.getElementById('publisherError').innerText = 'Nhà XB không được để trống.';
+            isValid = false;
+        }
+        if (!year) {
+            document.getElementById('yearError').innerText = 'Năm XB không được để trống.';
+            isValid = false;
+        }
+        if (!category) {
+            document.getElementById('categoryError').innerText = 'Chọn loại sách.';
+            isValid = false;
+        }
+
+        if (!isValid) return;
+
+        // ----- Kiểm tra định dạng -----
+        if (isCodeExists(code)) {
+            document.getElementById('codeError').innerText = 'Mã sách đã tồn tại!';
+            isValid = false;
+        }
+
+        if (name.length > 100) {
+            document.getElementById('nameError').innerText = 'Tên sách tối đa 100 ký tự.';
+            isValid = false;
+        }
+
+        const yearNum = parseInt(year);
+        if (isNaN(yearNum) || yearNum <= 1900) {
+            document.getElementById('yearError').innerText = 'Năm XB phải > 1900 và là số.';
+            isValid = false;
+        }
+
+        if (!isValid) return;
+
+        // ----- Lưu -----
+        const books = getBooks();
+        books.push({ code, name, publisher, year: yearNum, category });
+        saveBooks(books);
+        renderBooks();
+
+        // Thông báo
+        msgEl.innerText = 'Thêm sách thành công!';
+        msgEl.classList.add('show');
+
+        // Xóa form
+        document.getElementById('bookCode').value = '';
+        document.getElementById('bookName').value = '';
+        document.getElementById('publisher').value = '';
+        document.getElementById('year').value = '';
+        document.getElementById('category').value = '';
+        document.getElementById('charCount').textContent = '0 / 100';
+    }
+
+    // ----- Khi load trang -----
+    window.onload = function() {
+        initData();
+        renderBooks();
+    };
+</script>
+
+</body>
+</html>

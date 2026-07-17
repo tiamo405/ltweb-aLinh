@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giới thiệu bản thân</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#ececec;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:900px;
+    background:#fff8e7;
+    display:flex;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 0 15px rgba(0,0,0,.2);
+}
+
+/* Cột trái */
+.left{
+    width:35%;
+    background:#f2f2f2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.avatar{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    border:5px solid royalblue;
+    object-fit:cover;
+}
+
+/* Cột phải */
+.right{
+    width:65%;
+    padding:30px;
+}
+
+h1{
+    color:#333;
+    margin-bottom:15px;
+}
+
+.intro{
+    border-left:4px solid royalblue;
+    padding-left:10px;
+    color:#666;
+    font-style:italic;
+    margin-bottom:20px;
+}
+
+.info{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.info td{
+    padding:12px 5px;
+    border-bottom:1px solid #ddd;
+}
+
+.info td:first-child{
+    width:130px;
+    font-weight:bold;
+}
+
+.social{
+    margin-top:20px;
+}
+
+.social a{
+    text-decoration:none;
+    color:#0d6efd;
+    margin-right:15px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.social a:hover{
+    color:red;
+}
+
+button{
+    margin-top:20px;
+    padding:10px 20px;
+    border:none;
+    background:royalblue;
+    color:white;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0039b3;
+}
+
+#today{
+    margin-top:20px;
+    color:#444;
+    font-weight:bold;
+}
+
+@media(max-width:768px){
+
+.container{
+    width:95%;
+    flex-direction:column;
+}
+
+.left,
+.right{
+    width:100%;
+}
+
+.left{
+    padding:30px;
+}
+
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <div class="left">
+        <img src="https://file3.qdnd.vn/data/images/0/2026/06/27/upload_2312/ap26173685375260.jpg?dpi=150&quality=100&w=870" class="avatar">
+    </div>
+
+    <div class="right">
+
+        <h1>K24DTCN372 - Mai Chí Linh</h1>
+
+        <p class="intro">
+            Xin chào! Tôi là sinh viên ngành Công nghệ thông tin.
+            Tôi yêu thích lập trình Web, Java và luôn tìm kiếm cơ hội
+            để học hỏi, phát triển kỹ năng và khám phá những công nghệ mới.
+        </p>
+
+        <table class="info">
+            <tr>
+                <td>Ngày sinh:</td>
+                <td>26/12/1991</td>
+            </tr>
+
+            <tr>
+                <td>Giới tính:</td>
+                <td>Nam</td>
+            </tr>
+
+            <tr>
+                <td>Địa chỉ:</td>
+                <td>Hà Nội</td>
+            </tr>
+
+            <tr>
+                <td>Email:</td>
+                <td>chilinhtm26@gmail.com</td>
+            </tr>
+
+            <tr>
+                <td>Sở thích:</td>
+                <td>Đọc sách, Lập trình, Đá bóng</td>
+            </tr>
+        </table>
+
+        <div class="social">
+            <a href="https://facebook.com" target="_blank">Facebook</a>
+            <a href="https://github.com" target="_blank">GitHub</a>
+            <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+        </div>
+
+        <button onclick="doiMau()">
+            Đổi màu nền
+        </button>
+
+
+    </div>
+
+</div>
+
+<script>
+
+
+// Xử lý sự kiện đổi màu nền
+function doiMau(){
+
+    let mau = [
+        "#ececec",
+        "#fff8dc",
+        "#e8f5e9",
+        "#e3f2fd",
+        "#fce4ec",
+        "#ede7f6"
+    ];
+
+    let i = Math.floor(Math.random()*mau.length);
+
+    document.body.style.background = mau[i];
+}
+</script>
+
+</body>
+</html>
